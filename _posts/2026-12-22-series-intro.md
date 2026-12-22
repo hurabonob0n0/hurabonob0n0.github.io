@@ -30,18 +30,20 @@ _왼쪽: 그림자 캐스케이드 3단계를 색으로 나눠 본 화면. 오�
 ## 한 프레임의 흐름
 
 ```mermaid
-flowchart LR
-    A[BeginFrame<br/>펜스 대기] --> B[제출 정리<br/>정렬 · 묶기]
-    B --> C[GPU 컬링 CS<br/>절두체 + Hi-Z]
-    C --> D[Shadow<br/>CSM 4096² ×3]
-    D --> E[G-Buffer<br/>ExecuteIndirect]
-    E --> F[SSAO CS<br/>½ 해상도]
-    F --> G[Deferred Lighting<br/>+ 점광원 사각형]
-    G --> H[Sky · 연막 레이마칭<br/>· 파티클]
-    H --> I[Hi-Z 피라미드 CS<br/>다음 프레임용]
-    I --> J[Bloom CS<br/>6단계 체인]
-    J --> K[합성 + ACES<br/>+ sRGB 인코딩]
-    K --> L[UI] --> M[Present]
+flowchart TB
+    subgraph P1["1. 준비"]
+        direction LR
+        A[BeginFrame<br/>펜스 대기] --> B[제출 정리<br/>정렬 · 묶기] --> C[GPU 컬링 CS<br/>절두체 + Hi-Z]
+    end
+    subgraph P2["2. 장면 그리기"]
+        direction LR
+        D[Shadow<br/>CSM 4096² ×3] --> E[G-Buffer<br/>ExecuteIndirect] --> F[SSAO CS<br/>½ 해상도] --> G[Deferred Lighting<br/>+ 점광원] --> H[Sky · 연막<br/>· 파티클]
+    end
+    subgraph P3["3. 마무리"]
+        direction LR
+        I[Hi-Z 피라미드 CS<br/>다음 프레임용] --> J[Bloom CS<br/>6단계] --> K[합성 + ACES<br/>+ sRGB] --> L[UI] --> M[Present]
+    end
+    P1 --> P2 --> P3
 ```
 
 ## 지금 프레임 비용 (2026-12-22)
@@ -82,21 +84,23 @@ TPS 기본 카메라, 사막 지형, 풀 덤불 475,178개와 나무 150그루(�
 
 ## 시리즈 목록
 
-| # | 글 | 다루는 것 | 상태 |
-| --- | --- | --- | --- |
-| 0 | 엔진 뼈대 | FrameResource, 디스크립터 힙 구간, 렌더 타깃, Compute 경로, GPU 타이머 | 준비 중 |
-| 1 | GPU 주도 렌더링 | 오브젝트 버퍼, ExecuteIndirect, Compute 절두체 컬링, 정적 오브젝트 상주 | 준비 중 |
-| 2 | Hi-Z 가림 컬링 | 깊이 피라미드, 지난 프레임 깊이, 한 프레임 지연 | 준비 중 |
-| 3 | Deferred와 점광원 | G-Buffer, 점광원 3가지 그리기 방식 비교 | 준비 중 |
-| 4 | HDR · Bloom · 톤매핑 | Compute 6단계 체인, groupshared 블러, ACES | 준비 중 |
-| 5 | CSM과 텍셀 스내핑 | 캐스케이드 분할, 그림자 떨림 제거, bias | 준비 중 |
-| 6 | SSAO | 절반 해상도, 반구 샘플, bilateral 블러 | 준비 중 |
-| 7 | 볼류메트릭 연막 | 플러드 필, 3D 텍스처, 레이마칭, 탱크가 연막을 헤침 | 준비 중 |
-| 8 | 풀숲 | 풀잎 곡선, 바람, 눌림 맵, 거리 LOD | 준비 중 |
-| 9 | 바퀴 자국 | Compute로 자국 찍기, 지형 셰이더, 페이드 | 준비 중 |
-| 10 | 전투 파티클 | 발사·폭발 파티클, 연막 뒤 이펙트 가리기 | 준비 중 |
-| 11 | 스키닝 애니메이션 | 모델 굽기, 키프레임 보간, 크로스페이드, 1D 블렌드 | 준비 중 |
-| 12 | PhysX 탱크 주행 | 제자리 선회, 물리 스텝 제한 | 준비 중 |
+글이 올라오면 제목에 링크를 겁니다.
+
+| # | 글 | 다루는 것 |
+| --- | --- | --- |
+| 0 | 엔진 뼈대 | FrameResource, 디스크립터 힙 구간, 렌더 타깃, Compute 경로, GPU 타이머 |
+| 1 | GPU 주도 렌더링 | 오브젝트 버퍼, ExecuteIndirect, Compute 절두체 컬링, 정적 오브젝트 상주 |
+| 2 | Hi-Z 가림 컬링 | 깊이 피라미드, 지난 프레임 깊이, 한 프레임 지연 |
+| 3 | Deferred와 점광원 | G-Buffer, 점광원 3가지 그리기 방식 비교 |
+| 4 | HDR · Bloom · 톤매핑 | Compute 6단계 체인, groupshared 블러, ACES |
+| 5 | CSM과 텍셀 스내핑 | 캐스케이드 분할, 그림자 떨림 제거, bias |
+| 6 | SSAO | 절반 해상도, 반구 샘플, bilateral 블러 |
+| 7 | 볼류메트릭 연막 | 플러드 필, 3D 텍스처, 레이마칭, 탱크가 연막을 헤침 |
+| 8 | 풀숲 | 풀잎 곡선, 바람, 눌림 맵, 거리 LOD |
+| 9 | 바퀴 자국 | Compute로 자국 찍기, 지형 셰이더, 페이드 |
+| 10 | 전투 파티클 | 발사·폭발 파티클, 연막 뒤 이펙트 가리기 |
+| 11 | 스키닝 애니메이션 | 모델 굽기, 키프레임 보간, 크로스페이드, 1D 블렌드 |
+| 12 | PhysX 탱크 주행 | 제자리 선회, 물리 스텝 제한 |
 
 ![연막 뒤에서 터지는 포탄](/assets/img/posts/intro/smoke_explosion.jpg)
 _연막 뒤에서 터진 포탄. 연막이 폭발 이펙트를 가립니다(7번, 10번 글)._
