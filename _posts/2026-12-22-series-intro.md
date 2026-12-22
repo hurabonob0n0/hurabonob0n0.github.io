@@ -89,7 +89,7 @@ TPS 기본 카메라, 사막 지형, 풀 덤불 475,178개와 나무 150그루(�
 | # | 글 | 다루는 것 |
 | --- | --- | --- |
 | 0 | [엔진 뼈대](/posts/engine-skeleton/) | FrameResource, 디스크립터 힙 구간, 렌더 타깃, Compute 경로, GPU 타이머 |
-| 1 | GPU 주도 렌더링 | 오브젝트 버퍼, ExecuteIndirect, Compute 절두체 컬링, 정적 오브젝트 상주 |
+| 1 | [GPU 주도 렌더링](/posts/gpu-driven-rendering/) | 오브젝트 버퍼, ExecuteIndirect, Compute 절두체 컬링, 정적 오브젝트 상주 |
 | 2 | Hi-Z 가림 컬링 | 깊이 피라미드, 지난 프레임 깊이, 한 프레임 지연 |
 | 3 | Deferred와 점광원 | G-Buffer, 점광원 3가지 그리기 방식 비교 |
 | 4 | HDR · Bloom · 톤매핑 | Compute 6단계 체인, groupshared 블러, ACES |
