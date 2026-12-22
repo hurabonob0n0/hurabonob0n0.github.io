@@ -1,6 +1,6 @@
 ---
 title: "10. 전투 파티클 — 텍스처 없는 불과 연기, 연막 뒤로 숨는 폭발"
-date: 2026-12-22 22:09:29 +0900
+date: 2026-12-22 22:03:30 +0900
 categories: [탱크 게임, 환경과 이펙트]
 tags: [dx12, particle, premultiplied-alpha, noise, soft-particle, hdr]
 mermaid: true

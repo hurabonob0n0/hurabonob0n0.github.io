@@ -1,6 +1,6 @@
 ---
 title: "12. PhysX 탱크 주행 — 제자리 선회, 서스펜션, 그리고 땅을 뚫은 탱크"
-date: 2026-12-22 22:11:29 +0900
+date: 2026-12-22 22:05:30 +0900
 categories: [탱크 게임, 애니메이션과 물리]
 tags: [physx, vehicle, physics, debugging, tank]
 mermaid: true

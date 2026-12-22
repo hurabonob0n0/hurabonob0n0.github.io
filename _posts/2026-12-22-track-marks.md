@@ -1,6 +1,6 @@
 ---
 title: "9. 바퀴 자국 — 데칼 수천 개 대신 텍스처 한 장"
-date: 2026-12-22 22:06:27 +0900
+date: 2026-12-22 22:02:30 +0900
 categories: [탱크 게임, 환경과 이펙트]
 tags: [dx12, compute, uav, terrain, decal]
 mermaid: true

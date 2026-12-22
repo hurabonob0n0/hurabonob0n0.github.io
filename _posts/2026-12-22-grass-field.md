@@ -1,6 +1,6 @@
 ---
 title: "8. 풀숲 — 덤불 47만 개를 CPU 없이 흔들고 눕히기"
-date: 2026-12-22 22:05:27 +0900
+date: 2026-12-22 22:01:30 +0900
 categories: [탱크 게임, 환경과 이펙트]
 tags: [dx12, grass, gpu-driven, vertex-shader, bezier, lod, compute]
 mermaid: true

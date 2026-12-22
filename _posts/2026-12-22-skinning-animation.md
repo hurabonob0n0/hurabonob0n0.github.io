@@ -1,6 +1,6 @@
 ---
 title: "11. 스키닝 애니메이션 — FBX 굽기부터 GPU 스키닝, 부드러운 전환까지"
-date: 2026-12-22 22:10:29 +0900
+date: 2026-12-22 22:04:30 +0900
 categories: [탱크 게임, 애니메이션과 물리]
 tags: [dx12, skinning, animation, quaternion, crossfade, blend-space, assimp]
 mermaid: true
