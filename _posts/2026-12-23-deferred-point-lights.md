@@ -1,6 +1,6 @@
 ---
 title: "3. Deferred 렌더링과 점광원 1,024개 — 세 가지 경로를 만들어 비교하기"
-date: 2026-12-22 21:56:41 +0900
+date: 2026-12-23 15:41:38 +0900
 categories: [탱크 게임, 조명과 후처리]
 tags: [dx12, deferred, g-buffer, point-light, pix, linear-workflow]
 mermaid: true
@@ -198,29 +198,3 @@ else if (centerV.z - radius > 0.1f)
 - **선형 전환 뒤 파란 화면**: 위 4번 절의 내용입니다.
 
 자세한 내용은 [문제 해결 사례 문서](https://github.com/hurabonob0n0/250531/blob/0f9f6e0b6cd317a8ed1bf4a2164ed13d9f5ae9dd/docs/07_troubleshooting.md)의 5 · 6번에 있습니다.
-
-## 면접에서 나올 만한 질문
-
-<details markdown="1">
-<summary>Deferred가 항상 빠른가요?</summary>
-
-아닙니다. 이 장면에서는 점광원이 약 30개보다 적으면 Forward가 빨랐습니다. G-Buffer를 쓰고 다시 읽는 고정 비용이 있기 때문입니다. 뒤집히는 지점은 해상도, 겹쳐 그리는 정도, GPU 대역폭에 따라 달라집니다.
-</details>
-
-<details markdown="1">
-<summary>반투명은 어떻게 처리하나요?</summary>
-
-G-Buffer는 픽셀마다 표면 하나만 담습니다. 반투명은 뒤의 표면도 필요하므로 담을 수 없습니다. 라이팅이 끝난 HDR 타깃 위에 Forward로 그리고, 기하 패스가 남긴 깊이로 가립니다.
-</details>
-
-<details markdown="1">
-<summary>구 메시 대신 사각형을 쓴 이유는 무엇인가요?</summary>
-
-구 메시는 카메라가 구 안에 들어가면 앞면이 잘려서 뒷면을 그리고 깊이 테스트를 뒤집어야 하고, 깊이를 읽으면서 테스트하려면 읽기 전용 DSV가 필요합니다. 사각형은 그 경우를 화면 전체로 처리하면 끝입니다. 대신 구 바깥 모서리의 픽셀도 셰이더가 실행됩니다.
-</details>
-
-<details markdown="1">
-<summary>여기서 더 빠르게 하려면 무엇을 하겠나요?</summary>
-
-화면을 타일로 나누고 Compute로 타일마다 조명 목록을 만듭니다. 지금은 조명이 겹친 픽셀에서 G-Buffer를 조명마다 다시 읽는데, 타일 방식은 한 번 읽고 목록만 돌면 됩니다. 블렌딩 대역폭도 없어집니다. 그 전에 거의 비어 있는 발광 RT부터 없애겠습니다.
-</details>

@@ -1,6 +1,6 @@
 ---
 title: "12. PhysX 탱크 주행 — 제자리 선회, 서스펜션, 그리고 땅을 뚫은 탱크"
-date: 2026-12-22 22:05:30 +0900
+date: 2026-12-25 20:18:30 +0900
 categories: [탱크 게임, 애니메이션과 물리]
 tags: [physx, vehicle, physics, debugging, tank]
 mermaid: true
@@ -210,29 +210,3 @@ PhysX 4.1의 공식 예제 `SnippetVehicleTank.cpp`에도 같은 줄이 있습�
 | 차체와 땅의 충돌 | 없음 | 위 5번. 고칠 예정이다 |
 | 행렬 순서 | PhysX의 열 4개를 DirectXMath의 행 4개로 옮긴다 | PhysX는 열 우선, 열 벡터이고 DirectXMath는 행 벡터라 그대로 옮기면 전치가 끝난다. 코드의 주석은 "PxMat44는 row-major"라고 잘못 적혀 있다([Tank.cpp L889–L895](https://github.com/hurabonob0n0/250531/blob/0f9f6e0b6cd317a8ed1bf4a2164ed13d9f5ae9dd/Client/MainApp/private/Tank.cpp#L889-L895)) |
 | 순간이동 | 한 프레임에 20 m 넘게 움직이면 바퀴 회전을 건너뛴다 | 없음 |
-
-## 면접에서 나올 만한 질문
-
-<details markdown="1">
-<summary>제자리 선회가 안 된 원인을 어떻게 찾았나요?</summary>
-
-입력은 좌우가 따로 들어가고 있었습니다. 그래서 그 값을 받는 PhysX 쪽의 뜻을 봤습니다. `eSTANDARD` 모드는 추력이 0 이상이고 후진은 기어로만 하는데, 기어는 차 전체에 하나입니다. 이 모드로는 한쪽만 뒤로 돌리는 것이 불가능해서 추력이 음수도 되는 `eSPECIAL`로 바꿨습니다.
-</details>
-
-<details markdown="1">
-<summary>고정 스텝을 쓰지 않은 이유와, 쓴다면 어떻게 하겠나요?</summary>
-
-급한 문제는 긴 프레임 하나가 한 스텝이 되는 것이라 최댓값으로 막았습니다. 고정 스텝으로 바꾸면 지난 시간을 쌓아 두고 1/60초씩 꺼내 여러 번 돌립니다. 물리가 느려서 밀리면 다음 프레임에 더 많이 돌려야 하는 악순환이 생기므로 한 프레임의 횟수도 제한해야 합니다. 남은 시간만큼은 지난 상태와 이번 상태를 보간해 그립니다.
-</details>
-
-<details markdown="1">
-<summary>빠른 물체가 땅을 뚫는 것은 보통 어떻게 막나요?</summary>
-
-스텝을 짧게 하거나, 지난 위치와 이번 위치 사이를 쓸어 보며 부딪힘을 찾는 연속 충돌 검사(CCD)를 켭니다. 다만 CCD는 충돌하기로 설정된 쌍에만 동작합니다. 이 프로젝트처럼 충돌 설정에서 빠져 있으면 CCD를 켜도 막지 못합니다.
-</details>
-
-<details markdown="1">
-<summary>PhysX의 바퀴 행렬을 그대로 쓰지 않은 이유는요?</summary>
-
-물리의 바퀴는 차체 상자 크기로 놓여서 모델의 바퀴 위치와 0.3 m쯤 다릅니다. 그대로 쓰면 바퀴가 궤도 밖으로 삐져나옵니다. 필요한 정보는 서스펜션이 얼마나 눌렸는지뿐이라 높이 변화만 가져왔습니다.
-</details>

@@ -1,6 +1,6 @@
 ---
 title: "11. 스키닝 애니메이션 — FBX 굽기부터 GPU 스키닝, 부드러운 전환까지"
-date: 2026-12-22 22:04:30 +0900
+date: 2026-12-25 17:14:06 +0900
 categories: [탱크 게임, 애니메이션과 물리]
 tags: [dx12, skinning, animation, quaternion, crossfade, blend-space, assimp]
 mermaid: true
@@ -178,29 +178,3 @@ m_fBlendPhase -= floorf(m_fBlendPhase);
 FBX의 뼈에는 "먼저 이만큼 돌려 둔다"는 값(PreRotation)이 있습니다. Assimp는 이걸 표현하려고 뼈 하나를 `LeftArm_$AssimpFbx$_Rotation` 같은 가짜 노드 여럿으로 쪼갭니다. 애니메이션이 이 가짜 이름에 붙어 있으니 진짜 뼈 이름과 맞지 않았습니다. 이름이 안 쪼개진 팔꿈치 같은 뼈만 움직인 것입니다.
 
 가짜 노드를 합쳐 준다는 옵션도 있었지만, 노드만 합치고 채널 이름은 가짜로 남겨 두었습니다. 그래서 가짜 노드를 그대로 읽은 뒤, 뼈마다 위쪽 가짜 노드들의 행렬을 키 시간마다 모두 곱해 하나의 트랙으로 합쳤습니다([SkinBaker.cpp L697–L729](https://github.com/hurabonob0n0/250531/blob/0f9f6e0b6cd317a8ed1bf4a2164ed13d9f5ae9dd/Client/Tools/SkinBaker/SkinBaker.cpp#L697-L729)). 결과는 52개 트랙이 모두 연결됐습니다.
-
-## 면접에서 나올 만한 질문
-
-<details markdown="1">
-<summary>Offset 행렬은 왜 필요한가요?</summary>
-
-정점은 모델 공간에 저장돼 있고, 뼈의 전역 행렬은 뼈 공간의 점을 모델 공간으로 옮깁니다. 바로 곱하면 공간이 맞지 않습니다. 정점을 먼저 T 포즈 때의 뼈 공간으로 되돌리는 것이 Offset입니다.
-</details>
-
-<details markdown="1">
-<summary>회전을 왜 쿼터니언 Slerp로 섞나요?</summary>
-
-행렬을 성분별로 평균 내면 축의 길이와 직각이 깨져 팔이 쪼그라듭니다. 오일러 각은 순서와 짐벌 락 문제가 있습니다. 쿼터니언은 값이 4개뿐이고, Slerp가 두 자세 사이를 가장 짧은 길로 일정한 속도로 돌려 줍니다. 키 간격이 촘촘하면 성분을 섞고 길이를 맞추는 Nlerp도 거의 같고 더 쌉니다.
-</details>
-
-<details markdown="1">
-<summary>걷기와 달리기를 섞을 때 발이 왜 꼬이나요?</summary>
-
-두 클립의 길이가 달라서 같은 초를 넣으면 걸음의 다른 지점이 나옵니다. 왼발이 앞인 자세와 오른발이 앞인 자세를 평균 내면 두 발이 가운데 모입니다. 시간을 초가 아니라 한 주기의 비율로 맞춰서 같은 지점끼리 섞습니다.
-</details>
-
-<details markdown="1">
-<summary>캐릭터가 100명이면 무엇부터 고치겠나요?</summary>
-
-먼저 잽니다. CPU에서는 포즈 계산이 캐릭터마다 독립이라 스레드로 나누기 쉽고, 먼 캐릭터는 갱신 횟수를 줄일 수 있습니다. GPU에서는 같은 정점을 패스마다 다시 스키닝하는 것이 낭비라, Compute로 한 번 계산해 버퍼에 저장하고 모든 패스가 읽게 하겠습니다.
-</details>
